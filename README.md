@@ -9,7 +9,9 @@
 
 NRNSBot 由原竞赛团队共同研发，曾获中国大学生计算机设计大赛国家一等奖。SUPER4NRNS 与 W1ndys 均为原团队成员，本仓库是该项目的腾讯 QQ 官方 API 迁移复活版。
 
-原项目代码见 [W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)，本仓库保留原插件代码、旧版消息接口实现和 MIT 协议，便于核对历史行为。
+参赛老版本（本次迁移所使用的原始压缩包对应代码）：[SUPER4NRNS/NRNSBot](https://github.com/SUPER4NRNS/NRNSBot)。
+
+原项目上游代码见 [W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)，本仓库保留原插件代码、旧版消息接口实现和 MIT 协议，便于核对历史行为。
 
 ## 功能
 
@@ -203,6 +205,7 @@ python -m unittest discover -s tests -v
 
 NRNSBotPro 新增修改部分采用 [Apache License 2.0](./LICENSE)，新增修改部分 Copyright © 2026 SUPER4NRNS。原 W1ndysBot 及保留代码继续遵循 [MIT](./LICENSE-MIT) 协议，原版权声明和许可全文已保留。第三方组件仍遵循各自许可证。
 
-- 原项目：[W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)
+- 参赛老版本（原始压缩包对应代码）：[SUPER4NRNS/NRNSBot](https://github.com/SUPER4NRNS/NRNSBot)
+- 原项目上游：[W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)
 - 消息平台：[QQ 开放平台](https://bot.q.qq.com/wiki/)
 - 知识库：[FastGPT](https://fastgpt.io/)
