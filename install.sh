@@ -53,7 +53,7 @@ chmod 600 .env || fail "无法保护 .env 文件权限。"
 
 get_env() {
     local key="$1"
-    sed -n "s/^${key}=//p" .env | tail -n 1
+    sed -n -e "s/^${key}=//p" -e 's/\r$//' .env | tail -n 1
 }
 
 set_env() {
