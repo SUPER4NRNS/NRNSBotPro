@@ -7,7 +7,9 @@
 
 基于 Python、Docker 和腾讯 QQ 开放平台的群机器人。项目由沉睡一年的 NapCat 版本迁移复活，默认通过官方 WebSocket 接收事件、OpenAPI 执行操作，并在 `app/official/` 提供 OneBot 11 兼容层，使原有插件能够继续运行。
 
-原项目为 [W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)，本仓库保留原插件代码、NapCat 传输实现和 MIT 协议，便于核对历史行为。
+NRNSBot 由原竞赛团队共同研发，曾获中国大学生计算机设计大赛国家一等奖。SUPER4NRNS 与 W1ndys 均为原团队成员，本仓库是该项目的腾讯 QQ 官方 API 迁移复活版。
+
+原项目代码见 [W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)，本仓库保留原插件代码、NapCat 传输实现和 MIT 协议，便于核对历史行为。
 
 ## 功能
 
