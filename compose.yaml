@@ -1,0 +1,32 @@
+services:
+  bot:
+    build: .
+    image: nrnsbot-official:latest
+    env_file: .env
+    environment:
+      QQ_BACKEND: ${QQ_BACKEND:-official}
+      QQ_ADAPTER_DATA_DIR: /app/app/data/OfficialAdapter
+      TZ: Asia/Shanghai
+    volumes:
+      # The complete project, source and SQLite databases live on the host.
+      - ./:/app
+      - ./backups:/backups
+    user: "${PUID:-1000}:${PGID:-1000}"
+    networks:
+      - default
+    init: true
+    restart: always
+    stop_grace_period: 30s
+
+  backup:
+    image: nrnsbot-official:latest
+    profiles: ["backup"]
+    env_file: .env
+    command: ["python", "W1ndysBotScriptsTools/backup_persistent.py"]
+    environment:
+      BACKUP_DIR: /backups
+    volumes:
+      - ./:/app
+      - ./backups:/backups
+    working_dir: /app
+    user: "${PUID:-1000}:${PGID:-1000}"

@@ -1,0 +1,30 @@
+[Unit]
+Description=NRNSBot realtime SQLite and data backup
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+Environment=BACKUP_SOURCE=/vol2/nrns-revival/NRNSBot/source/NRNSBot/app/data
+Environment=BACKUP_DESTINATION=/vol02/1000-0-9761f0c9/ONEBOT/data
+Environment=BACKUP_MOUNT_POINT=/vol02/1000-0-9761f0c9
+Environment=BACKUP_WORK_DIRECTORY=/vol2/nrns-revival/NRNSBot/backups/realtime-backup
+Environment=BACKUP_PERIODIC_SECONDS=300
+Environment=BACKUP_RETRY_SECONDS=2
+Environment=BACKUP_QUIET_SECONDS=2
+ExecStart=/usr/bin/python3 /vol2/nrns-revival/NRNSBot/source/NRNSBot/tools/realtime_backup.py
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+[Install]
+WantedBy=multi-user.target

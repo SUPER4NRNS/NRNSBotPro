@@ -1,0 +1,183 @@
+# NRNSBot
+
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
+![QQ](https://img.shields.io/badge/QQ-Official%20Open%20Platform-brightgreen)
+
+基于 Python、Docker 和腾讯 QQ 开放平台的群机器人。项目由沉睡一年的 NapCat 版本迁移复活，默认通过官方 WebSocket 接收事件、OpenAPI 执行操作，并在 `app/official/` 提供 OneBot 11 兼容层，使原有插件能够继续运行。
+
+原项目为 [W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)，本仓库保留原插件代码、NapCat 传输实现和 MIT 协议，便于核对历史行为。
+
+## 功能
+
+- QQ 官方群聊与单聊消息、被动回复、图片及文件发送。
+- 群成员禁言／解禁、移除成员、消息撤回、入群申请审批。
+- Kimi 对话及按需网页搜索。
+- FastGPT 私有知识库，按“群＋用户”持久化独立会话。
+- 本地违禁词、权重违禁词和阿里云内容安全检测。
+- 处置审计：记录禁言、解禁、踢人、撤回、失败原因和豁免，不保存违禁原文。
+- 关键词回复、自定义回复、校园问答、图片生成、GitHub 卡片、IP 查询、二维码识别等插件。
+- 数据库和配置宿主机持久化、SQLite 一致性快照、远程实时备份及断线后补同步。
+
+## 环境要求
+
+- Docker 与 Docker Compose。
+- QQ 开放平台机器人的 `AppID` 和 `AppSecret`。
+- 可选：Kimi API Key、FastGPT 应用 API、阿里云内容安全 RAM 权限。
+
+真实密钥只写入服务器本地 `.env`，不得提交到 Git。
+
+## 快速启动
+
+1. 创建配置：
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. 至少填写：
+
+   ```dotenv
+   QQ_APP_ID=
+   QQ_APP_SECRET=
+   QQ_OWNER_IDS=
+   ```
+
+3. 准备持久化目录。默认容器用户和组均为 `1000`：
+
+   ```bash
+   mkdir -p backups app/data app/logs
+   sudo chown -R 1000:1000 app/data app/logs backups
+   ```
+
+4. 构建并启动：
+
+   ```bash
+   docker compose up -d --build
+   docker compose logs -f bot
+   ```
+
+`compose.yaml` 将完整项目挂载到 `/app`。源码、`app/data/`、生成文件和日志均保存在宿主机，重建或删除容器不会清空这些数据。
+
+## Kimi 对话
+
+在 `.env` 中配置：
+
+```dotenv
+LLM_MODEL_TYPE=kimi
+KIMI_KEY=
+KIMI_BASE_URL=https://api.moonshot.cn/v1
+KIMI_MODEL=kimi-k3
+KIMI_WEB_SEARCH=true
+```
+
+网页搜索会产生平台搜索调用费用，可通过 `KIMI_WEB_SEARCH=false` 关闭。
+
+## FastGPT 知识库（可选）
+
+`LLM02` 使用 FastGPT 应用 API，原 Coze 文档需要单独导出并重新导入。先在服务器上按 FastGPT 官方 PgVector 模板部署，创建应用 API Key，再配置：
+
+```dotenv
+FASTGPT_BASE_URL=http://fastgpt-app:3000/api
+FASTGPT_APP_KEY=
+FASTGPT_APP_ID=
+FASTGPT_MODEL=fastgpt
+```
+
+使用 Compose 覆盖文件接入已有 `fastgpt_app` 网络：
+
+```bash
+docker compose -f compose.yaml -f compose.fastgpt.yaml up -d --build
+```
+
+`FASTGPT_BASE_URL` 必须是机器人容器实际可访问的地址。适配器自动请求 `/api/v2/chat/completions`，不需要在地址末尾重复添加 `/v2`。每个“群＋用户”拥有独立 `chatId`，发送 `lulu重置` 只重置当前用户在当前群的会话。
+
+## 阿里云内容安全（可选）
+
+启用 `AliyunBanwords` 模块时配置：
+
+```dotenv
+ALIYUN_ACCESS_KEY_ID=
+ALIYUN_ACCESS_KEY_SECRET=
+CONTENT_MODERATION_BOT_IDS=
+```
+
+使用公聊评论内容检测专业版。官方事件中的机器人发送者自动豁免；管理员还可使用：
+
+- `alywadd@成员`：加入阿里云检测白名单。
+- `alywrm@成员`：移出白名单。
+- `alywlist`：查看本群白名单。
+
+## 持久化与备份
+
+普通备份：
+
+```bash
+docker compose --profile backup run --rm backup
+```
+
+实时备份工具位于 `tools/realtime_backup.py`，通过文件事件和周期对账同步 `app/data`。SQLite 使用在线备份 API 生成一致性快照；目标断开时本机继续运行，目标恢复后自动补同步。
+
+主要环境变量：
+
+```dotenv
+BACKUP_SOURCE=/absolute/path/app/data
+BACKUP_DESTINATION=/remote/mount/ONEBOT/data
+BACKUP_MOUNT_POINT=/remote/mount
+BACKUP_WORK_DIRECTORY=/absolute/path/backups/realtime-backup
+```
+
+为避免把远程挂载故障误写进本机目录，目标必须是已挂载的 CIFS 或 NFS 文件系统。
+
+## 处置审计查询
+
+审计文件为 `app/data/ModerationAudit/events.jsonl`，位于实时备份的数据范围内。可以直接查询实时备份副本：
+
+```bash
+python3 tools/query_moderation_audit.py \
+  --root /remote/mount/ONEBOT/data \
+  --limit 20
+```
+
+支持 `--group`、`--user`、`--action`、`--status` 和 `--json` 筛选。字段包括时间、群 ID、操作者、目标成员、动作、时长、结果、失败原因和关联编号；不记录消息正文或违禁词。
+
+## OpenID 与旧数据
+
+官方群聊和单聊使用 OpenID，旧 QQ 号不能直接作为 OpenID。可使用身份映射工具：
+
+```bash
+docker compose exec bot python W1ndysBotScriptsTools/identity_map.py list
+docker compose exec bot python W1ndysBotScriptsTools/identity_map.py bind group GROUP_OPENID OLD_GROUP_ID
+docker compose exec bot python W1ndysBotScriptsTools/identity_map.py bind user USER_OPENID OLD_USER_ID
+```
+
+也可通过 `.env` 中的 `QQ_GROUP_ALIASES`、`QQ_USER_ALIASES` 预设 JSON 映射。请在新群产生业务数据前完成绑定。
+
+## 功能边界
+
+`System` 模块包含旧服务器路径和 Shell 管理命令，默认禁用。以下 NapCat 能力不能视为已迁移：全员禁言写入、群名片、群头衔、历史消息、JSON 卡片、戳一戳、好友和群列表等；调用时会返回明确失败响应。
+
+群管操作要求机器人为群管理员，部分操作还要求群主在 QQ 中授权。官方主动消息存在频控，本地文件超过 5 MB 的分片上传尚未实现。上线前仍应使用沙箱机器人验证账号权限和消息类型。
+
+## 数据与第三方资源
+
+- `.env`、`app/data`、日志、备份和测试临时文件均不进入 Git。
+- 各插件源码直接保存在本仓库，不再使用旧 NapCat 时代的 submodule 映射。
+- 图片生成使用系统字体或 Docker 镜像中的 Noto CJK，不分发微软雅黑、Segoe UI Emoji 等受限字体。
+- `app/data` 中可能含有群号、OpenID、课表和用户记录，请在公开前保持其忽略状态。
+
+## 离线测试
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+测试不需要真实机器人凭证，业务数据使用临时目录和合成记录，不依赖公开仓库之外的私有数据库。
+
+## 开源协议与致谢
+
+本项目采用 [MIT](./LICENSE) 协议。请保留原项目及插件的版权和许可声明。
+
+- 原项目：[W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)
+- 消息平台：[QQ 开放平台](https://bot.q.qq.com/wiki/)
+- 知识库：[FastGPT](https://fastgpt.io/)

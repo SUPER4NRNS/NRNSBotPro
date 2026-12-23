@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+.vscode/
+.DS_Store
+
+# Credentials: only the empty example may be published.
+.env
+.env.*
+!.env.example
+
+# Runtime data can contain group IDs, OpenIDs, messages and user records.
+app/data/*
+!app/data/.gitkeep
+app/logs/
+logs/
+backups/
+tests/.tmp/
+
+# Legacy manual-test fixtures may contain real user IDs.
+app/scripts/GroupManager/test.json
+
+# Generated files and local deployment artifacts.
+app/scripts/ImageGenerate/output/
+*.lnk
+*.tar
+*.tar.gz
+*.zip
+
+# Third-party fonts whose licenses do not permit public redistribution.
+# The application uses system fonts or Noto CJK installed by the Dockerfile.
+app/scripts/ImageGenerate/input/font.ttf
+app/scripts/ImageGenerate/input/fontem.ttf
+app/scripts/ImageGenerate/input/msyhbd.ttc
+app/scripts/ImageGenerate/input/msyhl.ttc
+app/scripts/ImageGenerate/input/fon t.ttf

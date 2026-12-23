@@ -1,0 +1,11 @@
+services:
+  bot:
+    networks:
+      - fastgpt_app
+    environment:
+      FASTGPT_BASE_URL: ${FASTGPT_BASE_URL:-http://fastgpt-app:3000/api}
+
+networks:
+  fastgpt_app:
+    external: true
+    name: fastgpt_app
