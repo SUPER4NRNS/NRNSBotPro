@@ -32,6 +32,28 @@ NRNSBot 由原竞赛团队共同研发，曾获中国大学生计算机设计大
 
 ## 快速启动
 
+### Release 一键部署（推荐）
+
+下载并解压 `NRNSBotPro-v2.0.0-deploy.tar.gz`，然后运行：
+
+```bash
+tar -xzf NRNSBotPro-v2.0.0-deploy.tar.gz
+cd NRNSBotPro-v2.0.0
+bash install.sh
+```
+
+安装脚本会检查 Docker 和 Compose、创建 `.env`、引导填写缺失的 QQ 凭据、准备持久化目录并构建启动。已有 `.env` 不会被覆盖，真实凭据仅保存在部署机器上。
+
+只初始化而不启动容器：
+
+```bash
+bash install.sh --prepare-only
+```
+
+需要接入已有 FastGPT 网络时使用 `bash install.sh --fastgpt`。
+
+### 手动部署
+
 1. 创建配置：
 
    ```bash
