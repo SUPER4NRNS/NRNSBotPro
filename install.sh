@@ -49,7 +49,6 @@ if [[ ! -f .env ]]; then
     cp .env.example .env
     log "已从 .env.example 创建 .env。"
 fi
-chmod 600 .env || fail "无法保护 .env 文件权限。"
 
 get_env() {
     local key="$1"
@@ -96,6 +95,7 @@ pgid="${pgid:-$(id -g)}"
     fail "PUID 和 PGID 必须是数字。"
 set_env PUID "$puid"
 set_env PGID "$pgid"
+chmod 600 .env || fail "无法保护 .env 文件权限。"
 
 mkdir -p app/data app/logs backups
 if [[ "$(id -u)" == "$puid" && "$(id -g)" == "$pgid" ]]; then
