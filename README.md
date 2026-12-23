@@ -5,11 +5,11 @@
 ![Original License](https://img.shields.io/badge/Original%20License-MIT-yellow)
 ![QQ](https://img.shields.io/badge/QQ-Official%20Open%20Platform-brightgreen)
 
-基于 Python、Docker 和腾讯 QQ 开放平台的群机器人。项目由沉睡一年的 NapCat 版本迁移复活，默认通过官方 WebSocket 接收事件、OpenAPI 执行操作，并在 `app/official/` 提供 OneBot 11 兼容层，使原有插件能够继续运行。
+基于 Python、Docker 和腾讯 QQ 开放平台的群机器人。项目在沉睡一年后完成官方接口迁移与功能复活，默认通过官方 WebSocket 接收事件、OpenAPI 执行操作，并在 `app/official/` 提供 OneBot 11 兼容层，使原有插件能够继续运行。
 
 NRNSBot 由原竞赛团队共同研发，曾获中国大学生计算机设计大赛国家一等奖。SUPER4NRNS 与 W1ndys 均为原团队成员，本仓库是该项目的腾讯 QQ 官方 API 迁移复活版。
 
-原项目代码见 [W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)，本仓库保留原插件代码、NapCat 传输实现和 MIT 协议，便于核对历史行为。
+原项目代码见 [W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)，本仓库保留原插件代码、旧版消息接口实现和 MIT 协议，便于核对历史行为。
 
 ## 功能
 
@@ -180,14 +180,14 @@ docker compose exec bot python W1ndysBotScriptsTools/identity_map.py bind user U
 
 ## 功能边界
 
-`System` 模块包含旧服务器路径和 Shell 管理命令，默认禁用。以下 NapCat 能力不能视为已迁移：全员禁言写入、群名片、群头衔、历史消息、JSON 卡片、戳一戳、好友和群列表等；调用时会返回明确失败响应。
+`System` 模块包含旧服务器路径和 Shell 管理命令，默认禁用。以下旧消息接口的扩展能力尚未迁移：全员禁言写入、群名片、群头衔、历史消息、JSON 卡片、戳一戳、好友和群列表等；调用时会返回明确失败响应。
 
 群管操作要求机器人为群管理员，部分操作还要求群主在 QQ 中授权。官方主动消息存在频控，本地文件超过 5 MB 的分片上传尚未实现。上线前仍应使用沙箱机器人验证账号权限和消息类型。
 
 ## 数据与第三方资源
 
 - `.env`、`app/data`、日志、备份和测试临时文件均不进入 Git。
-- 各插件源码直接保存在本仓库，不再使用旧 NapCat 时代的 submodule 映射。
+- 各插件源码直接保存在本仓库，不再使用早期的 submodule 映射。
 - 图片生成使用系统字体或 Docker 镜像中的 Noto CJK，不分发微软雅黑、Segoe UI Emoji 等受限字体。
 - `app/data` 中可能含有群号、OpenID、课表和用户记录，请在公开前保持其忽略状态。
 
