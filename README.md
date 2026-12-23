@@ -1,7 +1,8 @@
 # NRNSBot
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
+![License](https://img.shields.io/badge/License-Apache--2.0-green)
+![Original License](https://img.shields.io/badge/Original%20License-MIT-yellow)
 ![QQ](https://img.shields.io/badge/QQ-Official%20Open%20Platform-brightgreen)
 
 基于 Python、Docker 和腾讯 QQ 开放平台的群机器人。项目由沉睡一年的 NapCat 版本迁移复活，默认通过官方 WebSocket 接收事件、OpenAPI 执行操作，并在 `app/official/` 提供 OneBot 11 兼容层，使原有插件能够继续运行。
@@ -176,7 +177,7 @@ python -m unittest discover -s tests -v
 
 ## 开源协议与致谢
 
-本项目采用 [MIT](./LICENSE) 协议。请保留原项目及插件的版权和许可声明。
+NRNSBotPro 新增修改部分采用 [Apache License 2.0](./LICENSE)，新增修改部分 Copyright © 2026 SUPER4NRNS。原 W1ndysBot 及保留代码继续遵循 [MIT](./LICENSE-MIT) 协议，原版权声明和许可全文已保留。第三方组件仍遵循各自许可证。
 
 - 原项目：[W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)
 - 消息平台：[QQ 开放平台](https://bot.q.qq.com/wiki/)
