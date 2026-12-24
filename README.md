@@ -46,11 +46,11 @@ NRNSBot 由原竞赛团队共同研发，曾获中国大学生计算机设计大
 
 ### Release 一键部署（推荐）
 
-下载并解压 `NRNSBotPro-v2.0.0-deploy.tar.gz`，然后运行：
+下载并解压 `NRNSBotPro-v2.1.0-deploy.tar.gz`，然后运行：
 
 ```bash
-tar -xzf NRNSBotPro-v2.0.0-deploy.tar.gz
-cd NRNSBotPro-v2.0.0
+tar -xzf NRNSBotPro-v2.1.0-deploy.tar.gz
+cd NRNSBotPro-v2.1.0
 bash install.sh
 ```
 
