@@ -19,6 +19,7 @@ MODEL_CONFIG = {
         "api_key": os.getenv("KIMI_KEY", "").strip(),
         "base_url": os.getenv("KIMI_BASE_URL", "https://api.moonshot.cn/v1").strip(),
         "model_name": os.getenv("KIMI_MODEL", "kimi-k3").strip() or "kimi-k3",
+        "reasoning_effort": os.getenv("KIMI_REASONING_EFFORT", "").strip().lower(),
         # Kimi 按输入/输出分档计费，旧线性成本器不做不可靠的金额估算。
         "token_cost": 0.0,
         "max_tokens": int(os.getenv("KIMI_MAX_TOKENS", "4096")),

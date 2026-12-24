@@ -136,6 +136,7 @@ async def view_group_status(websocket, group_id, raw_message, message_id):
             # 把true和false转换为开和关
             status_message = status_message.replace("True", "开").replace("False", "关")
             status_message = status_message.rstrip("\n")
+            status_message += "\n\n模型管理：llm当前 / llm模型列表 / llm帮助（仅管理员）"
         else:
             status_message = (
                 f"[CQ:reply,id={message_id}]未找到群 {group_id} 的状态信息。"

@@ -16,6 +16,9 @@ from app.api import *
 from app.switch import load_switch, save_switch
 from app.scripts.LLM.LLM import send_dify_request, handle_dify_response
 from app.scripts.LLM.config import DEFAULT_MODEL, MODEL_CONFIG
+from app.model_admin import handle_model_admin
+from app.model_settings import settings_store
+from app.llm_images import load_image_parts, text_without_images
 #from app.scripts.Admin.admin import *
 
 # 数据存储路径，实际开发时，请将LLM替换为具体的数据存放路径
@@ -73,12 +76,14 @@ async def toggle_function_status(websocket, group_id, message_id, authorized):
         await send_group_msg(
             websocket,
             group_id,
-            f"[CQ:reply,id={message_id}]🚫🚫🚫LLM功能已关闭",
+            f"[CQ:reply,id={message_id}]🚫🚫🚫LLM功能已关闭\n模型管理命令 llm帮助 仍可使用。",
         )
     else:
         save_function_status(group_id, True)
         await send_group_msg(
-            websocket, group_id, f"[CQ:reply,id={message_id}]✅✅✅LLM功能已开启"
+            websocket,
+            group_id,
+            f"[CQ:reply,id={message_id}]✅✅✅LLM功能已开启\n发送 fufu帮助 查看用法；管理员可发送 llm帮助 管理模型与思考强度。",
         )
 
 
@@ -99,6 +104,10 @@ async def handle_group_message(websocket, msg):
         #print (is_authorized_qq)
         authorized =  is_authorized_qq
 
+        # 模型管理命令始终可用，不受聊天开关影响。
+        if await handle_model_admin(websocket, msg):
+            return
+
         # 处理开关命令
         if raw_message == "LLM":
             await toggle_function_status(websocket, group_id, message_id, authorized)
@@ -115,15 +124,31 @@ async def handle_group_message(websocket, msg):
                         {"type": "text", "data": {"text": "💬💬💬fufu正在思考中..."}},
                     ],
                 )
-                response = await send_dify_request(user_id, raw_message)
+                image_parts = await load_image_parts(msg)
+                model_settings = settings_store.get(group_id, "fufu")
+                request_options = {
+                    "model_name": model_settings["model"],
+                    "reasoning_effort": model_settings["reasoning_effort"],
+                }
+                if image_parts:
+                    request_options["image_parts"] = image_parts
+                response = await send_dify_request(
+                    user_id,
+                    text_without_images(raw_message),
+                    **request_options,
+                )
                 response = json.loads(response)
                 answer, total_tokens, _, _ = handle_dify_response(response)
                 model_type = response.get("usage", {}).get("model_type", DEFAULT_MODEL)
-                model_name = MODEL_CONFIG.get(
+                model_name = response.get("usage", {}).get("model_name") or MODEL_CONFIG.get(
                     model_type, MODEL_CONFIG[DEFAULT_MODEL]
                 )["model_name"]
+                reasoning_effort = response.get("usage", {}).get("reasoning_effort", "")
+                effort_note = f"\n[+]思考强度：{reasoning_effort}" if reasoning_effort else ""
                 search_count = response.get("usage", {}).get("web_search_count", 0)
                 search_note = f"\n[+]本次联网搜索：{search_count} 次" if search_count else ""
+                image_count = response.get("usage", {}).get("image_count", 0)
+                image_note = f"\n[+]本次识别图片：{image_count} 张" if image_count else ""
                 promotion_note = f"\n[+]{bot_promotion_text}" if bot_promotion_text else ""
                 answer = remove_leading_newlines(answer)
                 message = [
@@ -131,7 +156,7 @@ async def handle_group_message(websocket, msg):
                     {
                         "type": "text",
                         "data": {
-                            "text": f"{answer}\n\n[+]fufu也可能会犯错，请核查重要信息\n[+]当前模型：{model_name}\n[+]本次消耗：{total_tokens} tokens{search_note}{promotion_note}"
+                            "text": f"{answer}\n\n[+]fufu也可能会犯错，请核查重要信息\n[+]当前模型：{model_name}{effort_note}\n[+]本次消耗：{total_tokens} tokens{search_note}{image_note}{promotion_note}"
                         },
                     },
                 ]

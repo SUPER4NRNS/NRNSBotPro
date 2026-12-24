@@ -229,7 +229,7 @@ class ModelTests(unittest.IsolatedAsyncioTestCase):
              patch.object(lulu_handler, "delete_msg", new=AsyncMock()), \
              patch.object(deepseek_handler, "send_dify_request", new=AsyncMock()) as fufu:
             await lulu_handler.handle_group_message(object(), message)
-        request.assert_awaited_once_with("200", "100", " 你好")
+        request.assert_awaited_once_with("200", "100", "你好", profile_name="default")
         fufu.assert_not_awaited()
 
     async def test_lulu_reset_only_resets_current_group_user(self):
@@ -244,7 +244,7 @@ class ModelTests(unittest.IsolatedAsyncioTestCase):
              patch.object(lulu_handler, "call_fastgpt_api_async", new=AsyncMock()) as request, \
              patch.object(lulu_handler, "send_group_msg", new=AsyncMock()):
             await lulu_handler.handle_group_message(object(), message)
-        reset.assert_called_once_with("200", "100")
+        reset.assert_called_once_with("200", "100", profile_name="default")
         request.assert_not_awaited()
 
     def test_input_sanitization(self):

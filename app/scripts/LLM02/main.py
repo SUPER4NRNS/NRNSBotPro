@@ -14,7 +14,13 @@ sys.path.append(
 from app.config import *
 from app.api import *
 from app.switch import load_switch, save_switch
-from app.scripts.LLM02.fastgpt import call_fastgpt_api_async, reset_fastgpt_session
+from app.scripts.LLM02.fastgpt import (
+    call_fastgpt_api_async,
+    get_fastgpt_service,
+    reset_fastgpt_session,
+)
+from app.model_settings import settings_store
+from app.llm_images import load_image_parts, text_without_images
 #from app.scripts.Admin.admin import *
 
 # 数据存储路径，实际开发时，请将LLM替换为具体的数据存放路径
@@ -59,12 +65,14 @@ async def toggle_function_status(websocket, group_id, message_id, authorized):
         await send_group_msg(
             websocket,
             group_id,
-            f"[CQ:reply,id={message_id}]🚫🚫🚫LLM2功能已关闭",
+            f"[CQ:reply,id={message_id}]🚫🚫🚫LLM2功能已关闭\n模型档案管理命令 llm帮助 仍可使用。",
         )
     else:
         save_function_status(group_id, True)
         await send_group_msg(
-            websocket, group_id, f"[CQ:reply,id={message_id}]✅✅✅LLM2功能已开启"
+            websocket,
+            group_id,
+            f"[CQ:reply,id={message_id}]✅✅✅LLM2功能已开启\n发送 lulu帮助 查看用法；管理员可发送 llm帮助 管理模型档案。",
         )
 
 
@@ -91,8 +99,20 @@ async def handle_group_message(websocket, msg):
             return
         # 检查功能是否开启
         if load_function_status(group_id):
+            if raw_message in {"lulu", "lulu帮助"}:
+                await send_group_msg(
+                    websocket,
+                    group_id,
+                    f"[CQ:reply,id={message_id}]lulu FastGPT 知识库对话\n\n"
+                    "lulu+问题——查询校园知识库，可随消息附带图片\n"
+                    "lulu重置——重置你在本群当前档案的会话\n"
+                    "llm当前——查看本群模型档案（仅管理员）\n"
+                    "llm帮助——查看模型档案管理命令（仅管理员）",
+                )
+                return
             if raw_message in {"lulu重置", "lulu reset"}:
-                reset_fastgpt_session(group_id, user_id)
+                profile_name = settings_store.get(group_id, "lulu")["model"]
+                reset_fastgpt_session(group_id, user_id, profile_name=profile_name)
                 await send_group_msg(
                     websocket,
                     group_id,
@@ -108,12 +128,29 @@ async def handle_group_message(websocket, msg):
                         {"type": "text", "data": {"text": "💬💬💬lulu正在检索知识库..."}},
                     ],
                 )
-                query = raw_message[4:]
-                response = await call_fastgpt_api_async(group_id, user_id, query)
+                query = text_without_images(raw_message[4:])
+                image_parts = await load_image_parts(msg)
+                profile_name = settings_store.get(group_id, "lulu")["model"]
+                request_options = {"profile_name": profile_name}
+                if image_parts:
+                    request_options["image_parts"] = image_parts
+                response = await call_fastgpt_api_async(
+                    group_id,
+                    user_id,
+                    query,
+                    **request_options,
+                )
+                service = get_fastgpt_service(profile_name)
+                effort_note = (
+                    f"\n[+]思考强度：{service.reasoning_effort}"
+                    if service.reasoning_effort else ""
+                )
                 message = (
                     f"[CQ:reply,id={message_id}]{response}\n\n"
                     "[+]lulu也可能会犯错，请核查重要信息\n"
-                    "[+]知识库平台：FastGPT"
+                    "[+]知识库平台：FastGPT\n"
+                    f"[+]当前模型：{service.model_label}{effort_note}\n"
+                    f"[+]配置档案：{service.profile_name}"
                 )
                 await send_group_msg(websocket, group_id, message)
                 await asyncio.sleep(0.1)  # 等待0.1秒，让临时消息id存储生效

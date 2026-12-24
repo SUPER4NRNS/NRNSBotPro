@@ -59,6 +59,8 @@ welcomefarewell——入群欢迎和退群通知
 mw——禁言轮盘开关
 LLM——Kimi 对话开关
 LLM2——FastGPT 知识库对话开关
+fufu帮助 / lulu帮助——对话与模型设置说明
+llm帮助——模型管理命令（仅管理员）
 kkai——夸夸 AI 开关
 alybw——云端内容安全开关
 alywadd@ / alywrm@——增删云端检测白名单（仅管理员）
@@ -228,11 +230,22 @@ async def handle_Menu_group_message(websocket, msg):
 
         if raw_message == "menu":
             await menu(websocket, group_id, message_id)
+        elif raw_message == "fufu帮助":
+            await send_group_msg(
+                websocket,
+                group_id,
+                f"[CQ:reply,id={message_id}]fufu Kimi 对话\n\n"
+                "fufu+问题——与 Kimi 对话，可随消息附带图片\n"
+                "@机器人+问题——与 Kimi 对话，可随消息附带图片\n"
+                "llm当前——查看本群模型与思考强度（仅管理员）\n"
+                "llm模型列表——查看可用模型（仅管理员）\n"
+                "llm帮助——查看模型切换和思考强度命令（仅管理员）",
+            )
         elif f"fufu" == raw_message or f"miku" == raw_message:
             await send_group_msg(
                 websocket,
                 group_id,
-                f"[CQ:reply,id={message_id}]你好啊，我是 fufu，现已迁移到腾讯官方 QQ 机器人。可以帮你管理群聊、查询校园知识库，也有娱乐功能；发送 menu 查看当前可用功能。",
+                f"[CQ:reply,id={message_id}]你好啊，我是 fufu，现已迁移到腾讯官方 QQ 机器人。可以帮你管理群聊、查询校园知识库，也有娱乐功能；发送 menu 查看当前可用功能，发送 fufu帮助 查看对话用法；管理员可发送 llm帮助 管理模型。",
             )
         #elif raw_message == "groupmanager":
             #await GroupManager(websocket, group_id, message_id)

@@ -8,6 +8,7 @@ from typing import Union, Tuple
 
 import aiohttp
 from openai import AsyncOpenAI  # 更改为异步客户端
+from app.model_settings import validate_model_name
 from .config import (
     MODEL_CONFIG,
     SYSTEM_PROMPT,
@@ -48,14 +49,28 @@ def _temporal_context(now: datetime | None = None) -> str:
 class LLMService:
     """智能模型服务核心类（异步版）"""
 
-    def __init__(self, model_type: str = DEFAULT_MODEL):
+    def __init__(
+        self,
+        model_type: str = DEFAULT_MODEL,
+        *,
+        model_name: str | None = None,
+        reasoning_effort: str | None = None,
+    ):
         """
         初始化模型服务
 
         :param model_type: 模型类型，从config.MODEL_CONFIG读取
         """
         self.model_type = model_type
-        self.model_config = self._validate_config()
+        self.model_config = dict(self._validate_config())
+        if model_name:
+            if model_type == "kimi":
+                model_name = validate_model_name("fufu", model_name)
+            self.model_config["model_name"] = model_name
+        self.reasoning_effort = (
+            self.model_config.get("reasoning_effort", "")
+            if reasoning_effort is None else reasoning_effort
+        )
         self.client = AsyncOpenAI(  # 使用异步客户端
             api_key=self.model_config["api_key"],
             base_url=self.model_config["base_url"]
@@ -114,6 +129,8 @@ class LLMService:
             "max_tokens": self.model_config["max_tokens"],
             "user": user_id,
         }
+        if getattr(self, "reasoning_effort", ""):
+            kwargs["reasoning_effort"] = self.reasoning_effort
         if tools is not None:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = tool_choice or "auto"
@@ -145,9 +162,10 @@ class LLMService:
                 "role": getattr(message, "role", "assistant"),
                 "content": getattr(message, "content", None),
                 "tool_calls": calls,
+                "reasoning_content": getattr(message, "reasoning_content", None),
             }
         return {key: value for key, value in data.items()
-                if key in {"role", "content", "tool_calls"} and value is not None}
+                if key in {"role", "content", "tool_calls", "reasoning_content"} and value is not None}
 
     async def _web_answer(self, messages: list, user_id: str) -> tuple[str, int, int]:
         tools = await self._get_web_search_tools()
@@ -195,8 +213,14 @@ class LLMService:
 
         raise RuntimeError("网页搜索未能生成回答")
 
-    async def ask(self, query: str, user_id: str) -> tuple[str, int, int]:
-        messages = self._build_messages(query)
+    async def ask(
+        self,
+        query: str,
+        user_id: str,
+        *,
+        image_parts: list | None = None,
+    ) -> tuple[str, int, int]:
+        messages = self._build_messages(query, image_parts=image_parts)
         if not self.web_search_enabled:
             answer, tokens = await self._ordinary_answer(messages, user_id)
             return answer, tokens, 0
@@ -207,11 +231,18 @@ class LLMService:
             answer, tokens = await self._ordinary_answer(messages, user_id)
             return answer + "\n\n联网搜索暂时不可用，以上为未联网回答。", tokens, 0
 
-    def _build_messages(self, query: str) -> list:
-        """构建安全的消息结构"""
+    def _build_messages(self, query: str, *, image_parts: list | None = None) -> list:
+        """构建安全的文本或多模态消息结构。"""
+        text = self._sanitize_input(query)
+        if image_parts:
+            if not text:
+                text = "请描述图片内容，并识别其中有用的信息。"
+            content = [*image_parts, {"type": "text", "text": text}]
+        else:
+            content = text
         return [
             {"role": "system", "content": SYSTEM_PROMPT + "\n" + _temporal_context()},
-            {"role": "user", "content": self._sanitize_input(query)}
+            {"role": "user", "content": content}
         ]
 
     @staticmethod
@@ -230,7 +261,11 @@ class LLMService:
 async def send_dify_request(
     user_id: str,
     query: str,
-    model_type: str = DEFAULT_MODEL
+    model_type: str = DEFAULT_MODEL,
+    *,
+    model_name: str | None = None,
+    reasoning_effort: str | None = None,
+    image_parts: list | None = None,
 ) -> str:
     """
     发送标准化LLM请求（异步版）
@@ -241,8 +276,26 @@ async def send_dify_request(
     :return: JSON标准化响应字符串
     """
     try:
-        service = LLMService(model_type)
-        answer, total_tokens, search_count = await service.ask(query, user_id)
+        service = LLMService(
+            model_type,
+            model_name=model_name,
+            reasoning_effort=reasoning_effort,
+        )
+        if image_parts:
+            answer, total_tokens, search_count = await service.ask(
+                query, user_id, image_parts=image_parts
+            )
+        else:
+            answer, total_tokens, search_count = await service.ask(query, user_id)
+
+        service_config = getattr(service, "model_config", {})
+        fallback_config = MODEL_CONFIG.get(model_type, MODEL_CONFIG[DEFAULT_MODEL])
+        resolved_model_name = (
+            service_config.get("model_name")
+            or model_name
+            or fallback_config["model_name"]
+        )
+        resolved_effort = getattr(service, "reasoning_effort", "")
 
         return json.dumps({
             "success": True,
@@ -250,7 +303,10 @@ async def send_dify_request(
             "usage": {
                 "total_tokens": total_tokens,
                 "model_type": model_type,
+                "model_name": resolved_model_name,
+                "reasoning_effort": resolved_effort,
                 "web_search_count": search_count,
+                "image_count": len(image_parts or []),
             }
         })
 

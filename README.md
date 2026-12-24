@@ -17,8 +17,8 @@ NRNSBot 由原竞赛团队共同研发，曾获中国大学生计算机设计大
 
 - QQ 官方群聊与单聊消息、被动回复、图片及文件发送。
 - 群成员禁言／解禁、移除成员、消息撤回、入群申请审批。
-- Kimi 对话及按需网页搜索。
-- FastGPT 私有知识库，按“群＋用户”持久化独立会话。
+- Kimi 对话、图片理解、按需网页搜索，以及按群切换模型和思考强度。
+- FastGPT 私有知识库与图片理解，按“群＋用户＋应用档案”持久化独立会话。
 - 本地违禁词、权重违禁词和阿里云内容安全检测。
 - 处置审计：记录禁言、解禁、踢人、撤回、失败原因和豁免，不保存违禁原文。
 - 关键词回复、自定义回复、校园问答、图片生成、GitHub 卡片、IP 查询、二维码识别等插件。
@@ -110,6 +110,24 @@ KIMI_WEB_SEARCH=true
 
 网页搜索会产生平台搜索调用费用，可通过 `KIMI_WEB_SEARCH=false` 关闭。
 
+### Kimi 模型管理
+
+群主、管理员和超级管理员可在群内使用以下命令；配置按群隔离并持久化到 `app/data/ModelSettings/settings.json`，实时备份会一并保存：
+
+```text
+fufu帮助
+lulu帮助
+llm当前
+llm模型列表
+llm模型 fufu 模型名
+llm模型 lulu 档案名
+llm思考 fufu low/high/max
+llm思考 lulu low/high/max
+llm模型重置 fufu/lulu
+```
+
+`llm模型列表` 通过现有 Kimi API Key 获取当前账号可用的 `kimi-*` 模型；接口暂不可用时显示内置目录。fufu 切换模型后会恢复该模型的默认思考强度，也可用 `default` 或 `默认` 显式恢复。思考强度支持情况以 `llm模型列表` 和 Kimi 官方文档为准。
+
 ## FastGPT 知识库（可选）
 
 `LLM02` 使用 FastGPT 应用 API，原 Coze 文档需要单独导出并重新导入。先在服务器上按 FastGPT 官方 PgVector 模板部署，创建应用 API Key，再配置：
@@ -128,6 +146,14 @@ docker compose -f compose.yaml -f compose.fastgpt.yaml up -d --build
 ```
 
 `FASTGPT_BASE_URL` 必须是机器人容器实际可访问的地址。适配器自动请求 `/api/v2/chat/completions`，不需要在地址末尾重复添加 `/v2`。每个“群＋用户”拥有独立 `chatId`，发送 `lulu重置` 只重置当前用户在当前群的会话。
+
+lulu 的实际模型由 FastGPT 应用中的 AI 节点决定，不能通过 OpenAI 兼容请求的 `model` 字段直接切换。需要多模型时，应先在 FastGPT 中分别创建并配置应用，再在 `FASTGPT_PROFILES_JSON` 登记档案；每个档案声明实际模型、思考强度和对应密钥环境变量。lulu 切换档案后使用独立会话，默认档案继续沿用旧会话。仅配置默认应用时，`llm模型列表` 只会列出 `default`，不会伪造其他可选项。
+
+### 图片理解
+
+发送 `fufu+问题`、`@机器人+问题` 或 `lulu+问题` 时可随消息附带图片；命令后也可以只附图片、不输入问题，让模型描述内容。适配器只读取 QQ 官方事件中的结构化图片附件，下载后在内存中转换为 Base64 多模态输入，不把图片字节写入数据库或日志；用户手打的图片链接不会被当作附件下载。
+
+默认每条消息最多 4 张图片，单张不超过 10 MiB、总计不超过 20 MiB，可通过 `LLM_IMAGE_MAX_COUNT`、`LLM_IMAGE_MAX_BYTES`、`LLM_IMAGE_TOTAL_BYTES` 和 `LLM_IMAGE_TIMEOUT` 调整。fufu 需使用支持视觉的 Kimi 模型；lulu 还需要当前 FastGPT 应用启用图片理解，并将“流程开始”的 `userFiles` 连接到 AI 对话节点的 `fileUrlList`，否则会返回明确配置提示。
 
 ## 阿里云内容安全（可选）
 
