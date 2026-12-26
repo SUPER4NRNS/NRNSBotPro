@@ -1,7 +1,7 @@
 # NRNSBot
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
-![License](https://img.shields.io/badge/License-Apache--2.0-green)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 ![Original License](https://img.shields.io/badge/Original%20License-MIT-yellow)
 ![No Claude](https://img.shields.io/badge/NO-CLAUDE-red)
 ![QQ](https://img.shields.io/badge/QQ-Official%20Open%20Platform-brightgreen)
@@ -10,7 +10,7 @@
 
 NRNSBot 由原竞赛团队共同研发，曾获中国大学生计算机设计大赛国家一等奖。SUPER4NRNS 与 W1ndys 均为原团队成员，本仓库是该项目的腾讯 QQ 官方 API 迁移复活版。
 
-> **NO CLAUDE**：本项目明确抵制 Anthropic 的 Claude、Claude Code、ClaudeBot 及相关模型服务，不接收由 Claude 生成、改写或审查的贡献，也不欢迎将其作为本项目的开发助手。项目的 AI 协作以 Kimi 为主，具体约定见 [CLAUDE.md](./CLAUDE.md)。该声明是项目协作立场，不替代或修改现有许可证。
+> **NO CLAUDE**：本项目明确抵制 Anthropic 的 Claude、Claude Code、ClaudeBot 及相关模型服务，不接收由 Claude 生成、改写或审查的贡献，也不欢迎将其作为本项目的开发助手。项目的 AI 协作以 Kimi 为主，具体约定见 [CLAUDE.md](./CLAUDE.md)。NRNSBotPro 自有新增修改部分采用 [MITNC-1.0](./LICENSE)，上游及第三方代码仍遵循各自原许可证。
 
 参赛老版本（本次迁移所使用的原始压缩包对应代码）：[SUPER4NRNS/NRNSBot](https://github.com/SUPER4NRNS/NRNSBot)。
 
@@ -240,9 +240,11 @@ python -m unittest discover -s tests -v
 
 测试不需要真实机器人凭证，业务数据使用临时目录和合成记录，不依赖公开仓库之外的私有数据库。
 
-## 开源协议与致谢
+## 许可证与致谢
 
-NRNSBotPro 新增修改部分采用 [Apache License 2.0](./LICENSE)，新增修改部分 Copyright © 2026 SUPER4NRNS。原 W1ndysBot 及保留代码继续遵循 [MIT](./LICENSE-MIT) 协议，原版权声明和许可全文已保留。第三方组件仍遵循各自许可证。
+NRNSBotPro 自有新增修改部分采用 [MIT + NO CLAUDE License（MITNC-1.0）](./LICENSE)，新增修改部分 Copyright © 2026 SUPER4NRNS。许可证全文采用上游固定的 MITNC-1.0 文本，SPDX 标识为 `LicenseRef-MITNC-1.0`；该许可证属于源码可用许可，不是 OSI 定义的开源许可证。
+
+MITNC-1.0 仅适用于 SUPER4NRNS 有权授权的新增修改部分。原 W1ndysBot 及保留代码继续遵循 [MIT](./LICENSE-MIT) 协议，原版权声明和许可全文已保留；第三方组件仍遵循各自许可证，不因本次调整而改变。此前已经发布的版本仍按对应版本中的许可证授权，本次变更不追溯撤销或修改既有版本已获得的授权。
 
 - 参赛老版本（原始压缩包对应代码）：[SUPER4NRNS/NRNSBot](https://github.com/SUPER4NRNS/NRNSBot)
 - 原项目上游：[W1ndysBot](https://github.com/W1ndysBot/W1ndysBot)
