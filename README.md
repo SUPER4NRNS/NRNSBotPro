@@ -3,11 +3,14 @@
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![License](https://img.shields.io/badge/License-Apache--2.0-green)
 ![Original License](https://img.shields.io/badge/Original%20License-MIT-yellow)
+![No Claude](https://img.shields.io/badge/NO-CLAUDE-red)
 ![QQ](https://img.shields.io/badge/QQ-Official%20Open%20Platform-brightgreen)
 
 基于 Python、Docker 和腾讯 QQ 开放平台的群机器人。项目在沉睡一年后完成官方接口迁移与功能复活，默认通过官方 WebSocket 接收事件、OpenAPI 执行操作，并在 `app/official/` 提供 OneBot 11 兼容层，使原有插件能够继续运行。
 
 NRNSBot 由原竞赛团队共同研发，曾获中国大学生计算机设计大赛国家一等奖。SUPER4NRNS 与 W1ndys 均为原团队成员，本仓库是该项目的腾讯 QQ 官方 API 迁移复活版。
+
+> **NO CLAUDE**：本项目明确抵制 Anthropic 的 Claude、Claude Code、ClaudeBot 及相关模型服务，不接收由 Claude 生成、改写或审查的贡献，也不欢迎将其作为本项目的开发助手。项目的 AI 协作以 Kimi 为主，具体约定见 [CLAUDE.md](./CLAUDE.md)。该声明是项目协作立场，不替代或修改现有许可证。
 
 参赛老版本（本次迁移所使用的原始压缩包对应代码）：[SUPER4NRNS/NRNSBot](https://github.com/SUPER4NRNS/NRNSBot)。
 
