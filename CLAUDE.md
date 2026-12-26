@@ -1,6 +1,6 @@
 # NO CLAUDE
 
-**claude与狗不得入内**
+<h1 align="center"><strong>Claude与狗不得入内</strong></h1>
 
 本项目明确抵制 Anthropic 的 Claude 系列产品及其自动化开发工具。本项目的 AI 协作以 Kimi 为主。
 
